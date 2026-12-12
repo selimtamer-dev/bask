@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BASK band website</title>
+<meta name="description" content="BASK is a screenless fitness band powered by daylight and body heat, with the First Light app for sleep and recovery. Prototype website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<style>
+/* Tokens. Ramps: ember (anchor #E0611F = ember-500), sand (warm neutral), basalt (cool neutral). */
+:root{
+  --e100:#FFF0EA;--e200:#FFDACB;--e300:#FEB597;--e400:#F68E61;--e500:#E0611F;--e600:#C85210;--e700:#A4420C;--e800:#78300B;--e900:#4E210C;
+  --s100:#F7F4F0;--s200:#EBE7E2;--s300:#D9D3CC;--s400:#B6B0A9;--s500:#918B84;--s600:#706B65;--s700:#56524D;--s800:#3A3733;--s900:#24211E;
+  --b100:#EFF2F6;--b200:#DDE2E7;--b300:#C2C8D0;--b400:#9AA2AD;--b500:#737B86;--b600:#535C66;--b700:#3A424B;--b800:#262C34;--b900:#151A20;
+  --bg:var(--s100);--band:var(--s200);--raised:#FFFFFF;--raised-2:#FFFFFF;--ink:var(--b900);--muted:var(--b600);--line:var(--s300);--accent:var(--e700);--accent-hover:var(--e800);--on-accent:#FFFFFF;--accent-ink:var(--e700);--tint:var(--e100);--on-tint:var(--e800);--focus:var(--e500);--night:var(--b900);--field:var(--b500);--err:#A1201B;
+}
+/* Dark mode. The page sets data-mode itself (from the viewer's theme, the system, or the toggle), so a forced color-scheme from outside can't block it. */
+:root[data-mode=dark]{--bg:var(--b900);--band:var(--b800);--raised:var(--b800);--raised-2:var(--b700);--ink:var(--s200);--muted:var(--s400);--line:var(--b700);--accent:var(--e400);--accent-hover:var(--e300);--on-accent:var(--b900);--accent-ink:var(--e300);--tint:var(--e900);--on-tint:var(--e200);--focus:var(--e400);--night:var(--b800);--field:var(--b500);--err:#FF9C94}
+:root{color-scheme:light!important}
+:root[data-mode=dark]{color-scheme:dark!important}
+@media(prefers-color-scheme:dark){:root:not([data-mode]){--bg:var(--b900);--band:var(--b800);--raised:var(--b800);--raised-2:var(--b700);--ink:var(--s200);--muted:var(--s400);--line:var(--b700);--accent:var(--e400);--accent-hover:var(--e300);--on-accent:var(--b900);--accent-ink:var(--e300);--tint:var(--e900);--on-tint:var(--e200);--focus:var(--e400);--night:var(--b800);--field:var(--b500);--err:#FF9C94;color-scheme:dark!important}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;font-stretch:100%;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--accent-ink);text-underline-offset:3px}
+h1,h2,h3{font-weight:720;font-stretch:112%;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5.2vw,52px)}
+h2{font-size:clamp(32px,4vw,46px)}
+h3{font-size:20px;line-height:1.25;font-stretch:105%}
+p{margin:0}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding-block:clamp(56px,8vw,112px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.lede{font-size:19px;color:var(--muted);max-width:60ch;margin-top:18px}
+.small{font-size:14px;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-weight:650;text-decoration:none;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--accent-hover)}
+.link{font-weight:600;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:2px}
+.link:hover{color:var(--accent-ink)}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:24px;min-height:68px;padding-inline:max(5vw,16px)}
+.mark{font-weight:800;font-stretch:125%;font-size:24px;letter-spacing:.04em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.mark i{width:9px;height:9px;border-radius:50%;background:var(--e500);display:block;translate:0 -6px}
+nav.links{display:flex;gap:4px;margin-inline:auto}
+nav.links a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:550;padding:10px 12px;border-radius:999px;white-space:nowrap}
+nav.links a:hover{background:var(--band)}
+.tools{display:flex;gap:8px;align-items:center}
+.theme{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--raised);cursor:pointer;display:grid;place-items:center}
+.theme svg{width:20px;height:20px}
+.tools .btn{min-height:44px;padding:0 18px;font-size:15px}
+@media(max-width:900px){
+  .bar{flex-wrap:wrap;gap:0 12px;padding-top:8px}
+  .mark{margin-right:auto}
+  nav.links{order:3;width:100%;margin:0 -12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  nav.links::-webkit-scrollbar{display:none}
+  nav.links a{flex:none}
+}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1 span{display:block;color:var(--muted);font-weight:500}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:32px}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:44px;border-top:1px solid var(--line)}
+.specs div{padding:16px 16px 16px 0;border-bottom:1px solid var(--line)}
+.specs b{display:block;font-size:22px;font-stretch:110%;font-weight:700;font-variant-numeric:tabular-nums}
+.specs span{font-size:15px;color:var(--muted)}
+.photo{border-radius:28px;overflow:hidden;background:#070A0D;aspect-ratio:1000/1140;max-height:min(78vh,720px);justify-self:end;width:100%}
+.photo img{width:100%;height:100%;object-fit:cover}
+.note{margin-top:14px;font-size:14px;color:var(--muted)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.photo{justify-self:stretch;max-height:520px;aspect-ratio:4/3.4}}
+
+/* App */
+.appgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}
+.phone{width:min(100%,360px);justify-self:center;background:#0B0E12;border-radius:52px;padding:11px;box-shadow:0 30px 60px -30px rgba(21,26,32,.45),inset 0 0 0 1.5px #3A424B}
+.screen{background:var(--bg);border-radius:42px;height:720px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 6px;font-size:14px;font-weight:650}
+.status .isl{width:96px;height:28px;border-radius:20px;background:#0B0E12}
+.view{flex:1;overflow-y:auto;padding:8px 18px 18px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.vh{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 14px}
+.vh h3{font-size:24px}
+.vh small{font-size:13px;color:var(--muted)}
+.pro{font-size:12px;font-weight:700;color:var(--on-tint);background:var(--tint);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.card{background:var(--raised);border-radius:20px;padding:16px;margin-bottom:10px;border:1px solid var(--line)}
+.card h4{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
+.big{font-size:30px;font-weight:720;font-stretch:110%;line-height:1.1;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-of-type{border-top:0}
+.row b{font-variant-numeric:tabular-nums}
+.ring{display:grid;place-items:center;position:relative;margin:4px auto 6px;width:190px}
+.ring svg{width:190px;height:190px;rotate:-90deg}
+.ring div{position:absolute;text-align:center}
+.ring strong{display:block;font-size:56px;font-weight:760;font-stretch:115%;line-height:1}
+.ring span{font-size:14px;color:var(--muted)}
+.tip{background:var(--tint);color:var(--on-tint);border-radius:18px;padding:14px 16px;font-size:15px;line-height:1.45;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--raised);padding:6px 6px 16px}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:8px 0;min-height:52px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:12px}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-selected=true]{color:var(--accent-ink)}
+.hyp{display:flex;height:58px;border-radius:10px;overflow:hidden;margin:10px 0 6px;gap:1px}
+.hyp i{display:block}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.stage{display:grid;grid-template-columns:62px 1fr 60px;align-items:center;gap:10px;font-size:14px;padding:6px 0}
+.stage .tr{height:10px;border-radius:5px;background:var(--band);overflow:hidden}
+.stage .tr i{display:block;height:100%;border-radius:5px}
+.stage b{text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 8px}
+.hours{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:10px}
+.hours div{flex:1;display:flex;flex-direction:column-reverse;height:100%}
+.hours i{display:block;border-radius:2px 2px 0 0}
+.k{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.k span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
+.spark{width:100%;height:110px;display:block;margin-top:6px}
+.todo{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4;cursor:pointer}
+.todo:first-of-type{border-top:0}
+.todo input{appearance:none;width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--field);margin:0;display:grid;place-items:center;cursor:pointer}
+.todo input:checked{background:var(--accent);border-color:var(--accent)}
+.todo input:checked::after{content:"";width:6px;height:11px;border:solid var(--on-accent);border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -1px}
+.todo small{display:block;color:var(--muted);font-size:13px}
+.feat{list-style:none;margin:32px 0 0;padding:0;border-top:1px solid var(--line)}
+.feat button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:120px 1fr;gap:4px 20px;padding:18px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.feat button:focus-visible{outline:3px solid var(--focus)}
+.feat b{font-size:18px;font-stretch:108%}
+.feat span{color:var(--muted);font-size:16px}
+.feat button[aria-current=true] b{color:var(--accent-ink)}
+.feat button[aria-current=true]{box-shadow:inset 3px 0 0 var(--accent)}
+.feat button:hover b{color:var(--accent-ink)}
+@media(max-width:560px){.feat button{grid-template-columns:1fr}}
+.plans{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,5vw,72px);align-items:start}
+table.cmp{width:100%;border-collapse:collapse;font-size:16px}
+.cmp th,.cmp td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left}
+.cmp th:not(:first-child),.cmp td:not(:first-child){text-align:center;width:22%}
+.cmp thead th{font-size:15px;vertical-align:bottom}
+.cmp thead th b{display:block;font-size:20px;font-stretch:110%}
+.cmp thead th span{font-weight:500;color:var(--muted)}
+.cmp svg{width:20px;height:20px;vertical-align:middle}
+.cmp .no{color:var(--muted)}
+@media(max-width:820px){.appgrid,.plans{grid-template-columns:1fr}.phone{order:2}}
+
+/* Inside: always a night field */
+.night{background:var(--night);--ink:var(--s200);--muted:var(--s400);--line:var(--b700);--accent-ink:var(--e300);--accent:var(--e400);--accent-hover:var(--e300);--on-accent:var(--b900);--focus:var(--e400);--raised:var(--b800);color:var(--ink)}
+.inside{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:center}
+.facts{margin-top:28px;display:grid;gap:0}
+.facts div{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.facts svg{width:36px;height:36px;color:var(--accent-ink)}
+.facts b{display:block;font-size:17px}
+.facts span{color:var(--muted);font-size:15px}
+.xwrap{position:relative}
+#xsvg{width:100%;height:auto;display:block;max-height:700px}
+.slider{display:flex;align-items:center;gap:14px;margin-top:6px;font-size:14px;color:var(--muted)}
+.slider input{flex:1;accent-color:var(--e400);height:44px}
+.inside .note{color:var(--muted)}
+@media(max-width:860px){.inside{grid-template-columns:1fr}}
+
+/* Pre-order */
+.order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.price{font-size:clamp(48px,7vw,76px);font-weight:760;font-stretch:115%;line-height:1;margin-top:24px;font-variant-numeric:tabular-nums}
+.price small{font-size:18px;font-weight:500;color:var(--muted);font-stretch:100%}
+.terms{list-style:none;padding:0;margin:28px 0 0;border-top:1px solid var(--line)}
+.terms li{padding:14px 0 14px 34px;border-bottom:1px solid var(--line);position:relative}
+.terms li::before{content:"";position:absolute;left:4px;top:23px;width:14px;height:8px;border:solid var(--accent-ink);border-width:0 0 2.5px 2.5px;rotate:-45deg}
+.goal{margin-top:28px}
+.goal .tr{height:8px;border-radius:4px;background:var(--line);margin-top:10px;position:relative}
+.goal .tr i{position:absolute;inset:0 auto 0 0;width:16.7%;background:var(--accent);border-radius:4px}
+.goal .ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+form.panel{background:var(--raised);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,3vw,36px)}
+.f{display:grid;gap:6px;margin-bottom:16px}
+.f label{font-size:15px;font-weight:600}
+.f input,.f select,.f textarea{min-height:50px;border:1.5px solid var(--field);border-radius:14px;background:var(--bg);padding:10px 14px;font-size:16px;width:100%}
+.f textarea{min-height:110px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:3px solid var(--focus);outline-offset:1px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:16px;margin-bottom:16px;cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--accent);margin:2px 0 0;flex:none}
+.opt span{font-size:15px;color:var(--muted)}
+.opt b{display:block;color:var(--ink);font-size:16px}
+.err{color:var(--err);font-size:14px;min-height:0}
+.done{display:none}
+.done h3{font-size:26px;margin-bottom:12px}
+.done.show{display:block}
+.ref{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent-ink)}
+@media(max-width:820px){.order{grid-template-columns:1fr}}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+
+/* Suppliers */
+.chain{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;counter-reset:s}
+.chain li{list-style:none;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.chain li+li::before{content:"";width:22px;height:1.5px;background:var(--muted)}
+.chain{padding:0}
+.groups{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:clamp(24px,4vw,64px);margin-top:44px}
+.groups h3{font-size:17px;color:var(--muted);font-weight:600;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.logos div{padding:26px 16px 18px 0;border-bottom:1px solid var(--line);display:grid;gap:12px;align-content:start}
+.logo{height:38px;max-width:100%;background:var(--ink);-webkit-mask:var(--m) left center/contain no-repeat;mask:var(--m) left center/contain no-repeat}
+.logos span{font-size:14px;color:var(--muted)}
+@media(max-width:820px){.groups{grid-template-columns:1fr}}
+
+/* About */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px)}
+.quote{font-size:clamp(26px,3.2vw,36px);font-weight:600;font-stretch:108%;line-height:1.2}
+.quote em{font-style:normal;color:var(--accent-ink)}
+.about p+p{margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:clamp(40px,5vw,64px);border-top:2px solid var(--ink)}
+.steps div{padding:16px 14px 0 0;position:relative}
+.steps div::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.steps div:last-child::before{background:var(--accent);border-color:var(--accent)}
+.steps small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.steps b{display:block;font-size:16px;margin-top:2px}
+.steps span{font-size:14px;color:var(--muted);display:block;line-height:1.4;margin-top:2px}
+.goals{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.goals span{font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+@media(max-width:860px){.about{grid-template-columns:1fr}.steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px;border-top:0}.steps div{border-top:2px solid var(--ink)}}
+@media(max-width:480px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* FAQ */
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,64px);margin-top:36px}
+.faq div{padding:22px 0;border-top:1px solid var(--line)}
+.faq h3{font-size:18px;margin-bottom:8px}
+.faq p{color:var(--muted);font-size:16px}
+@media(max-width:760px){.faq{grid-template-columns:1fr}}
+
+/* Contact */
+.contact{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,80px);align-items:start}
+.team{list-style:none;padding:0;margin:28px 0 0}
+.team li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 16px;padding:16px 0;border-top:1px solid var(--line);align-items:center}
+.team .av{grid-row:span 2;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-stretch:115%;background:var(--tint);color:var(--on-tint)}
+.team b{font-size:17px}
+.team b small{font-weight:500;color:var(--muted);font-size:15px;margin-left:8px}
+.team a{font-size:15px;overflow-wrap:anywhere}
+@media(max-width:860px){.contact{grid-template-columns:1fr}}
+
+footer{background:var(--night);color:var(--s400);--ink:var(--s200);--line:var(--b700)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end}
+footer .mark{color:var(--s200);font-size:40px}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+footer nav a{color:var(--s200);text-decoration:none;font-size:15px;padding:8px 0}
+footer p{font-size:14px;max-width:70ch;margin-top:12px}
+footer .legal{max-width:none}
+footer .legal{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;font-size:13px}
+@media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="mark" href="#top" aria-label="BASK home">BASK<i></i></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#app">First Light app</a>
+      <a href="#inside">Inside the band</a>
+      <a href="#preorder">Pre-order</a>
+      <a href="#suppliers">Suppliers</a>
+      <a href="#about">About us</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="tools">
+      <button class="theme" id="theme" type="button" aria-label="Switch to dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path id="themeIcon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="btn" href="#preorder">Pre-order</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>The fitness band you never charge. <span>Powered by daylight and body heat.</span></h1>
+      <p class="lede">No screen, no cable, no nightly ritual. Wear BASK through the day and the night, and wake up to one number from the First Light app that says how recovered you are.</p>
+      <div class="cta">
+        <a class="btn" href="#preorder">Reserve yours, EGP 3,500</a>
+        <a class="link" href="#inside">See what powers it</a>
+      </div>
+      <div class="specs">
+        <div><b>3 cm²</b><span>flexible solar strip</span></div>
+        <div><b>~30 µW</b><span>harvested from sun and skin</span></div>
+        <div><b>7+ days</b><span>reserve with no sun or heat</span></div>
+        <div><b>0.8 g</b><span>coin cell you replace yourself</span></div>
+      </div>
+      <p class="note">No routine charging and the 7-day reserve are product targets, to be proven in testing.</p>
+    </div>
+    <div class="photo"><img src="img/hero.jpg" alt="The BASK band from the side: a dark-blue solar strip on top of a black strap whose inner surface glows warm orange." width="1000" height="1140"></div>
+  </div>
+</section>
+
+<section class="band" id="app" style="background:var(--band)">
+  <div class="wrap appgrid">
+    <div class="phone" aria-label="First Light app prototype">
+      <div class="screen">
+        <div class="status"><span>7:12</span><span class="isl"></span><span>5G</span></div>
+        <div class="view" id="view" role="tabpanel" aria-live="polite"></div>
+        <div class="tabs" id="tabs" role="tablist"></div>
+      </div>
+    </div>
+    <div>
+      <h2>First Light. One number every morning.</h2>
+      <p class="lede">BASK has no screen, so the app does the talking. Five tabs, one clear figure on each. The core app is free; Premium adds the depth for people who train, study late or want to change a habit. Tap a tab on the phone or here.</p>
+      <ul class="feat" id="feat"></ul>
+      <p class="note">Sample data for a fictional user. The app is a prototype.</p>
+    </div>
+  </div>
+  <div class="wrap plans">
+    <div>
+      <h2>Free to start. Premium when you want more.</h2>
+      <p class="lede">Every band works with the free app for life. Premium is EGP 99 a month and can be cancelled from the app.</p>
+    </div>
+    <div class="scroll">
+      <table class="cmp">
+        <thead><tr><th scope="col"><span>Feature</span></th><th scope="col"><b>Free</b><span>EGP 0</span></th><th scope="col"><b>Premium</b><span>EGP 99/mo</span></th></tr></thead>
+        <tbody id="cmp"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band night" id="inside">
+  <div class="wrap inside">
+    <div>
+      <h2>A microgrid on your wrist.</h2>
+      <p class="lede">Six layers, two power sources and one small cell. Drag the slider to take the band apart.</p>
+      <div class="facts">
+        <div><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="18" r="6"/><path d="M18 4v4M18 28v4M4 18h4M28 18h4M8 8l3 3M25 25l3 3M8 28l3-3M25 11l3-3"/></svg><p><b>Sun</b><span>A 3 cm² flexible solar strip. The main source in Egypt's daylight.</span></p></div>
+        <div><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 21V7a3 3 0 0 1 6 0v14a6 6 0 1 1-6 0Z"/><path d="M18 14v10"/><path d="M25 9h4M25 14h3"/></svg><p><b>Body heat</b><span>A thermoelectric pad keeps power coming indoors and at night.</span></p></div>
+        <div><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="18" r="11"/><circle cx="18" cy="18" r="6.5"/><path d="M18 15.5v5M15.5 18h5"/></svg><p><b>Storage</b><span>A 0.8 g, 51 mWh coin cell that you can replace yourself.</span></p></div>
+        <div><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="8" width="24" height="22" rx="3"/><path d="M6 14h24M12 5v6M24 5v6M12 20h3M18 20h3M12 25h3M18 25h3"/></svg><p><b>Target reserve</b><span>At least 7 days of tracking with no sun or heat at all.</span></p></div>
+      </div>
+    </div>
+    <div class="xwrap">
+      <svg id="xsvg" viewBox="0 0 480 600" role="img" aria-labelledby="xt"><title id="xt">Exploded view of the BASK band: solar strip, housing, sensor board, coin cell, thermoelectric generator and thermal pad, from top to bottom.</title><g id="xg"></g></svg>
+      <div class="slider"><span>Assembled</span><input id="xr" type="range" min="0" max="100" value="100" aria-label="Take the band apart"><span>Apart</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="preorder">
+  <div class="wrap order">
+    <div>
+      <h2>Reserve a band from the first batch.</h2>
+      <div class="price">EGP 3,500 <small>target price</small></div>
+      <ul class="terms">
+        <li>No payment today. We email you to confirm before your batch ships.</li>
+        <li>Free First Light app included. Premium is optional at EGP 99 a month.</li>
+        <li>Coin cell fitted. Spare cells are a standard size.</li>
+        <li>Cancel your reservation any time by replying to the confirmation email.</li>
+      </ul>
+      <p class="goal"><b>First batch: 300 reservations,</b> after a pilot with 50 testers in Egypt.</p>
+    </div>
+    <form class="panel" id="orderForm" novalidate>
+      <div id="orderFields">
+        <div class="two">
+          <div class="f"><label for="oName">Full name</label><input id="oName" name="name" autocomplete="name" required></div>
+          <div class="f"><label for="oEmail">Email</label><input id="oEmail" name="email" type="email" autocomplete="email" required></div>
+        </div>
+        <div class="two">
+          <div class="f"><label for="oPhone">Mobile (optional)</label><input id="oPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+          <div class="f"><label for="oCity">City</label><select id="oCity" name="city"><option>Cairo</option><option>Giza</option><option>Alexandria</option><option>Mansoura</option><option>Other in Egypt</option><option>Gulf (GCC)</option></select></div>
+        </div>
+        <div class="f"><label for="oQty">Bands</label><select id="oQty" name="qty"><option value="1">1 band</option><option value="2">2 bands</option><option value="3">3 bands</option></select></div>
+        <label class="opt" for="oPrem"><input id="oPrem" type="checkbox" name="premium"><p><b>Add First Light Premium</b><span>EGP 99 a month, starting when your band arrives.</span></p></label>
+        <p class="err" id="oErr" role="alert"></p>
+        <button class="btn" type="submit" style="width:100%;justify-content:center">Reserve, pay nothing today</button>
+        <p class="note">Estimated total at delivery: <b id="oTotal">EGP 3,500</b></p>
+      </div>
+      <div class="done" id="orderDone" tabindex="-1">
+        <h3>You're on the list.</h3>
+        <p id="orderMsg"></p>
+        <p class="note">This website is a prototype: the reservation was not sent anywhere and no email will arrive.</p>
+        <p style="margin-top:20px"><button class="link" type="button" id="orderAgain" style="background:none;border-left:0;border-right:0;border-top:0;cursor:pointer;min-height:44px">Make another reservation</button></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="band" id="suppliers" style="background:var(--band)">
+  <div class="wrap">
+    <h2>Who we plan to build it with.</h2>
+    <p class="lede">Specialist parts come from established component makers. Everything after that happens in Egypt.</p>
+    <ol class="chain" aria-label="Steps done in Egypt"><li>Component import</li><li>PCB integration</li><li>Mechanical assembly</li><li>Testing and calibration</li><li>BASK packaging</li></ol>
+    <div class="groups">
+      <div><h3>International component suppliers</h3><div class="logos" id="intl"></div></div>
+      <div><h3>Local partners in Egypt</h3><div class="logos" id="local"></div></div>
+    </div>
+    <p class="note">Planned suppliers, with alternatives lined up for every critical part. Listing them does not mean they endorse BASK. Names and logos belong to their owners.</p>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap about">
+    <div>
+      <h2>About us</h2>
+      <p class="quote" style="margin-top:24px">Fitness bands have an energy problem. <em>We are energy engineers.</em></p>
+    </div>
+    <div>
+      <p>We are five engineering students who design microgrids: small, self-contained power systems that make, store and spend their own energy. BASK is the same idea, shrunk to fit a wrist.</p>
+      <p>About three in ten smartwatches and fitness trackers end up abandoned (<a href="https://www.computerworld.com/article/1681349/smartwatch-user-dropout-rate-is-still-29-gartner-says.html">Gartner, 2016</a>). Every missed charge is a missed night of data. So we removed the charger instead of asking people to remember it.</p>
+      <p>We start with university students and young professionals in Egypt, then fitness and sleep-tracking fans across the Gulf. No charger in the box, a cell you can swap, and a take-back route through licensed e-waste recyclers.</p>
+      <div class="goals" aria-label="UN Sustainable Development Goals we work toward"><span>SDG 3 Good health</span><span>SDG 7 Clean energy</span><span>SDG 9 Industry and innovation</span><span>SDG 12 Responsible consumption</span><span>SDG 13 Climate action</span><span>SDG 17 Partnerships</span></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--band)">
+  <div class="wrap">
+    <h2>Questions people ask first.</h2>
+    <div class="faq" id="faq"></div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap contact">
+    <div>
+      <h2>Contact us</h2>
+      <p class="lede">Write to the person who owns the topic, or use the form and we'll pass it on.</p>
+      <ul class="team" id="team"></ul>
+      <p class="note">Roles are fictional for this prototype, and the email domain is a placeholder.</p>
+    </div>
+    <form class="panel" id="msgForm" novalidate>
+      <div id="msgFields">
+        <div class="f"><label for="mName">Name</label><input id="mName" autocomplete="name" required></div>
+        <div class="f"><label for="mEmail">Email</label><input id="mEmail" type="email" autocomplete="email" required></div>
+        <div class="f"><label for="mTopic">Topic</label><select id="mTopic"><option value="0">Partnerships and investors</option><option value="1">Hardware and testing</option><option value="2">Energy system</option><option value="3">The First Light app</option><option value="4">Pre-orders and suppliers</option></select></div>
+        <div class="f"><label for="mText">Message</label><textarea id="mText" required></textarea></div>
+        <p class="err" id="mErr" role="alert"></p>
+        <button class="btn" type="submit">Send message</button>
+      </div>
+      <div class="done" id="msgDone" tabindex="-1">
+        <h3>Thanks. That's ready to go.</h3>
+        <p id="msgTo"></p>
+        <p class="note">Prototype: nothing was sent. Email the address above directly.</p>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <div>
+      <a class="mark" href="#top">BASK<i></i></a>
+      <p>The fitness band you never charge. Designed and assembled in Egypt.</p>
+    </div>
+    <nav aria-label="Footer"><a href="#app">App</a><a href="#inside">Inside</a><a href="#preorder">Pre-order</a><a href="#suppliers">Suppliers</a><a href="#about">About</a><a href="#contact">Contact</a><a href="colours.html">Colour system</a></nav>
+    <p class="legal">© 2026 BASK. Prototype website for a student project: prices, specifications and dates are targets, and no orders or messages are sent. BASK is a wellness product, not a medical device.</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const root=document.documentElement;
+
+/* Theme: follow the viewer or system until the visitor picks one */
+const tBtn=$('#theme'),tIcon=$('#themeIcon');
+const moon='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',sun='M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5';
+const mq=matchMedia('(prefers-color-scheme: dark)');
+let pick=null;try{pick=sessionStorage.getItem('bask-mode')}catch(e){}
+const outside=()=>root.dataset.theme==='dark'||root.dataset.theme==='light'?root.dataset.theme:(mq.matches?'dark':'light');
+const apply=()=>{const m=pick||outside();root.dataset.mode=m;const d=m==='dark';tIcon.setAttribute('d',d?sun:moon);tBtn.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
+apply();
+tBtn.addEventListener('click',()=>{pick=root.dataset.mode==='dark'?'light':'dark';try{sessionStorage.setItem('bask-mode',pick)}catch(e){}apply()});
+mq.addEventListener('change',apply);
+new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+/* App prototype */
+const icons={
+ today:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+ sleep:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/>',
+ energy:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+ trends:'<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>',
+ coach:'<path d="M5 19V9l7-5 7 5v10"/><path d="M9 19v-6h6v6"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`;
+const sleepSeg=[['a',8],['l',22],['d',38],['l',30],['r',18],['l',26],['d',30],['l',34],['r',22],['a',5],['l',40],['d',24],['l',38],['r',27],['l',48],['r',37]];
+const stCol={d:'var(--b700)',l:'var(--b400)',r:'var(--e400)',a:'var(--s300)'};
+const stName={d:'Deep',l:'Light',r:'REM',a:'Awake'};
+const tot={d:0,l:0,r:0,a:0};sleepSeg.forEach(([s,m])=>tot[s]+=m);
+const asleep=tot.d+tot.l+tot.r;
+const hm=m=>m<60?`${m}m`:`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`;
+const sunH=[0,0,0,0,0,0,1,4,9,15,19,22,24,23,20,15,9,4,1,0,0,0,0,0];
+const heatH=[7,7,7,7,7,7,6,4,3,3,3,3,3,3,3,3,3,4,5,5,6,6,7,7];
+const sunSum=sunH.reduce((a,b)=>a+b,0),heatSum=heatH.reduce((a,b)=>a+b,0);
+const sunPct=Math.round(sunSum*100/(sunSum+heatSum));
+const scores=[];{let s=71;for(let i=0;i<30;i++){s+=Math.round(Math.sin(i*1.7)*6+Math.cos(i*.9)*4);s=Math.max(54,Math.min(90,s));scores.push(s)}scores[29]=82}
+const avg=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+const best=Math.max(...scores),worst=Math.min(...scores);
+const score=82,R=78,C=2*Math.PI*R;
+
+const views={
+ today:()=>`<div class="vh"><div><small>Saturday</small><h3>Good morning, Laila</h3></div></div>
+  <div class="card"><div class="ring"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="${R}" fill="none" stroke="var(--band)" stroke-width="14"/><circle cx="95" cy="95" r="${R}" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*score/100} ${C}"/></svg><div><strong>${score}</strong><span>First Light score</span></div></div>
+  <p style="text-align:center;font-size:15px;margin-bottom:6px"><b>Recovered.</b> <span style="color:var(--muted)">A good day for a hard session.</span></p></div>
+  <div class="tip">You went to bed 40 minutes earlier than your usual time. That is most of today's lift.</div>
+  <div class="card"><div class="row"><span>Asleep</span><b>${hm(asleep)}</b></div><div class="row"><span>Resting heart rate</span><b>58 bpm</b></div><div class="row"><span>Skin temperature</span><b>+0.2 °C</b></div><div class="row"><span>Band reserve</span><b>9.4 days</b></div></div>`,
+ sleep:()=>`<div class="vh"><h3>Sleep</h3><small>23:38 to 07:05</small></div>
+  <div class="card"><h4>Asleep</h4><div class="big">${hm(asleep)}</div>
+  <div class="hyp">${sleepSeg.map(([s,m])=>`<i style="flex:${m};background:${stCol[s]}" title="${stName[s]} ${m} min"></i>`).join('')}</div><div class="legend"><span>23:38</span><span>03:20</span><span>07:05</span></div></div>
+  <div class="card"><div class="vh" style="margin:0 0 6px"><h4 style="margin:0">Stages</h4><span class="pro">Premium</span></div>${['d','l','r','a'].map(s=>`<div class="stage"><span>${stName[s]}</span><div class="tr"><i style="width:${Math.round(tot[s]*100/tot.l)}%;background:${stCol[s]}"></i></div><b>${hm(tot[s])}</b></div>`).join('')}</div>
+  <div class="card"><div class="row"><span>Bedtime consistency</span><b>±18 min</b></div><div class="row"><span>Times woken</span><b>2</b></div></div>`,
+ energy:()=>`<div class="vh"><h3>Energy</h3><small>Today so far</small></div>
+  <div class="card"><h4>Harvested today</h4><div class="big">${sunPct}% daylight</div>
+  <div class="split"><i style="width:${sunPct}%;background:var(--e400)"></i><i style="flex:1;background:var(--b400)"></i></div>
+  <div class="k"><span style="--c:var(--e400)">Sun</span><span style="--c:var(--b400)">Body heat ${100-sunPct}%</span></div></div>
+  <div class="card"><h4>By hour</h4><div class="hours">${sunH.map((s,i)=>`<div title="${String(i).padStart(2,'0')}:00"><i style="height:${heatH[i]*3.2}%;background:var(--b400)"></i><i style="height:${s*3.2}%;background:var(--e400)"></i></div>`).join('')}</div><div class="legend"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+  <div class="card"><div class="row"><span>Reserve, no sun or heat</span><b>9.4 days</b></div><div class="row"><span>Average harvest</span><b>31 µW</b></div><div class="row"><span>Coin cell health</span><b>96%</b></div></div>`,
+ trends:()=>{const w=300,h=110,x=i=>i*(w/29),y=v=>h-8-(v-50)*(h-16)/45;
+  return `<div class="vh"><h3>Trends</h3><span class="pro">Premium</span></div>
+  <div class="card"><h4>First Light score, 30 days</h4><div class="big">${avg} <span style="font-size:15px;font-weight:500;color:var(--muted)">average</span></div>
+  <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--line)" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${scores.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/><circle cx="${x(29)}" cy="${y(82)}" r="4" fill="var(--accent)"/></svg>
+  <div class="legend"><span>30 days ago</span><span>Today</span></div></div>
+  <div class="card"><div class="row"><span>Best day</span><b>${best}</b></div><div class="row"><span>Lowest day</span><b>${worst}</b></div><div class="row"><span>Average sleep</span><b>7h 05m</b></div></div>
+  <div class="tip">Your best mornings follow days with more than an hour of outdoor light. That charges the band too.</div>`},
+ coach:()=>`<div class="vh"><h3>Tonight</h3><span class="pro">Premium</span></div>
+  <div class="card">${[['Wind down at 23:10','Screens off, lights low'],['In bed by 23:40','Keeps your 7-day rhythm within 20 minutes'],['20 minutes of daylight before 10:00','Sets your body clock and tops up the band'],['Easy session tomorrow if your score drops below 60','We will remind you at 07:15']].map(([t,s],i)=>`<label class="todo"><input type="checkbox" id="c${i}" ${i===2?'checked':''}><span>${t}<small>${s}</small></span></label>`).join('')}</div>
+  <div class="card"><h4>Campus challenge</h4><div class="row"><span>Sleep before midnight, 5 of 7 nights</span><b>3/5</b></div><div class="row"><span>Your rank in your group</span><b>4 of 18</b></div></div>`
+};
+const tabs=[['today','Today','Your First Light score, sleep, heart rate and band reserve on one screen.'],['sleep','Sleep','Total sleep and a timeline of the night. Premium adds stages and bedtime consistency.'],['energy','Energy','How much the band harvested from sun and skin, and how many dark days it could last.'],['trends','Trends','Premium. Thirty days of scores, and the habits that move them.'],['coach','Coach','Premium. A short plan for tonight, plus group challenges with your campus or gym.']];
+let cur='today';
+const tabsEl=$('#tabs'),viewEl=$('#view'),featEl=$('#feat');
+tabsEl.innerHTML=tabs.map(([k,n])=>`<button type="button" role="tab" id="tab-${k}" data-k="${k}" aria-selected="false">${ic(k)}${n}</button>`).join('');
+featEl.innerHTML=tabs.map(([k,n,d])=>`<li><button type="button" data-k="${k}"><b>${n}</b><span>${d}</span></button></li>`).join('');
+const show=k=>{cur=k;viewEl.innerHTML=views[k]();viewEl.scrollTop=0;
+  tabsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+  featEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===k))};
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+tabsEl.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=tabs.findIndex(t=>t[0]===cur);const n=tabs[(i+(e.key==='ArrowRight'?1:4))%5][0];show(n);$('#tab-'+n).focus()});
+featEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+show('today');
+
+const yes='<svg viewBox="0 0 20 20" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Included"><path d="M4 10.5l4 4 8-9"/></svg>';
+const no='<span class="no" aria-label="Not included">–</span>';
+$('#cmp').innerHTML=[['First Light morning score',1,1],['Sleep time and night timeline',1,1],['Energy harvest and cell health',1,1],['Sleep stages and bedtime consistency',0,1],['30-day trends and personal insights',0,1],['Nightly coaching plan',0,1],['Campus and gym challenges',0,1],['Export your data as CSV',0,1]].map(([f,a,b])=>`<tr><td>${f}</td><td>${a?yes:no}</td><td>${b?yes:no}</td></tr>`).join('');
+
+/* Exploded view */
+const xg=$('#xg'),xr=$('#xr'),xsvg=$('#xsvg');let cmp=false,prog=1;
+const pill=(w,h,f,st,rx)=>`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${rx??h/2}" fill="${f}"${st?` stroke="${st}" stroke-width="1.6" vector-effect="non-scaling-stroke"`:''}/>`;
+const layers=[
+ {s:'Solar strip',n:'Flexible solar strip',d:'3 cm², main power source',w:178,h:54,t:3,top:'#22385A',side:'#121E30',rim:'#5476A6',det:o=>{let s='';for(let x=-o.w/2+o.h/2;x<=o.w/2-o.h/2;x+=7)s+=`<line x1="${x}" x2="${x}" y1="${-o.h/2+6}" y2="${o.h/2-6}" stroke="#3E5F8C" stroke-width="1" vector-effect="non-scaling-stroke"/>`;return s}},
+ {s:'Housing',n:'Protective housing',d:'Holds every layer in place',w:206,h:70,t:13,top:'#2C333C',side:'#14181D',rim:'#737B86',det:o=>pill(o.w-18,o.h-18,'none','#535C66')+`<circle cx="${-o.w/2+26}" cy="0" r="5" fill="var(--e400)"/>`},
+ {s:'Sensor board',n:'Sensors and power control',d:'Motion, heart rate, skin temperature',w:176,h:56,t:4,top:'#2A3139',side:'#11151A',rim:'#535C66',det:()=>`<rect x="-30" y="-14" width="36" height="28" rx="3" fill="#151A20" stroke="#535C66" stroke-width="1" vector-effect="non-scaling-stroke"/><rect x="18" y="-10" width="20" height="20" rx="2" fill="#151A20"/><rect x="-66" y="-8" width="20" height="16" rx="2" fill="#151A20"/><rect x="50" y="-6" width="12" height="12" rx="2" fill="#151A20"/>`+[-20,-10,0,10,20].map(x=>`<rect x="${x-2}" y="16" width="4" height="6" fill="var(--e300)"/><rect x="${x-2}" y="-22" width="4" height="6" fill="var(--e300)"/>`).join('')},
+ {s:'Coin cell',n:'Replaceable coin cell',d:'51 mWh, 0.8 g',w:150,h:74,t:9,top:'#262C34',side:'#101418',rim:'#535C66',det:()=>`<circle r="30" fill="#C2C8D0" stroke="#EFF2F6" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle r="22" fill="none" stroke="#9AA2AD" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M-5 0h10M0 -5v10" stroke="#535C66" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`},
+ {s:'Heat generator',n:'Thermoelectric generator',d:'Turns wrist warmth into power',w:152,h:64,t:7,top:'#EBE7E2',side:'#918B84',rim:null,rx:10,det:()=>{let s='';for(let r=0;r<3;r++)for(let c=0;c<7;c++)s+=`<rect x="${-63+c*18}" y="${-24+r*17}" width="11" height="11" rx="1.5" fill="${(r+c)%2?'#C85210':'#A4420C'}"/>`;return s}},
+ {s:'Thermal pad',n:'Thermal contact pad',d:'Carries skin heat to the generator',w:148,h:54,t:6,top:'#B6B0A9',side:'#706B65',rim:null}
+];
+const draw=p=>{prog=p;
+  const k=cmp?1.02:1.22,CX=cmp?128:150,ISO=`scale(${k},${(k*.46).toFixed(3)}) rotate(-20)`,LX=cmp?CX+o0(k)+30:294;
+  const gap=10+78*p,mid=318;let out='';
+  for(let i=layers.length-1;i>=0;i--){const o=layers[i],y=mid+(i-2.5)*gap;let s='';
+    for(let k=o.t;k>0;k-=1.5)s+=`<g transform="translate(${CX},${(y+k).toFixed(1)}) ${ISO}">${pill(o.w,o.h,o.side,null,o.rx)}</g>`;
+    s+=`<g transform="translate(${CX},${y.toFixed(1)}) ${ISO}">${pill(o.w,o.h,o.top,o.rim,o.rx)}${o.det?o.det(o):''}</g>`;
+    const ex=CX+o.w/2*0.94*k,ey=y-o.w/2*0.342*k*.46;
+    s+=`<g opacity="${Math.max(0,(p-.35)/.65).toFixed(2)}"><line x1="${ex+6}" y1="${ey}" x2="${LX-8}" y2="${ey}" stroke="var(--e400)" stroke-width="1.2"/><circle cx="${ex+6}" cy="${ey}" r="3" fill="var(--e400)"/>${cmp?`<text x="${LX}" y="${ey+7}" fill="var(--ink)" font-size="22" font-weight="650">${o.s}</text>`:`<text x="${LX}" y="${ey-2}" fill="var(--ink)" font-size="16" font-weight="650">${o.n}</text><text x="${LX}" y="${ey+17}" fill="var(--muted)" font-size="13.5">${o.d}</text>`}</g>`;
+    out+=s}
+  xg.innerHTML=out};
+const o0=k=>206/2*0.94*k;
+const xro=new ResizeObserver(()=>{const c=xsvg.clientWidth<520;if(c!==cmp){cmp=c;draw(prog)}});xro.observe(xsvg);
+draw(1);
+xr.addEventListener('input',()=>draw(xr.value/100));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce&&'IntersectionObserver' in window){
+  const xio=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;xio.disconnect();
+    const t0=performance.now(),dur=1400;
+    const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-(1-k)**3;draw(e);xr.value=Math.round(e*100);if(k<1)requestAnimationFrame(step)};
+    draw(0);xr.value=0;setTimeout(()=>requestAnimationFrame(step),250)},{threshold:.45});
+  xio.observe($('#xsvg'))}
+
+/* Pre-order */
+const of=$('#orderForm'),qty=$('#oQty'),prem=$('#oPrem');
+const fmt=n=>'EGP '+n.toLocaleString('en-US');
+const total=()=>{$('#oTotal').textContent=fmt(3500*qty.value)+(prem.checked?' + EGP 99/month':'')};
+qty.addEventListener('change',total);prem.addEventListener('change',total);
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+of.addEventListener('submit',e=>{e.preventDefault();
+  const n=$('#oName').value.trim(),em=$('#oEmail').value.trim();
+  if(!n||!emailOk(em)){$('#oErr').textContent=!n?'Please add your name.':'Please add a valid email address.';(!n?$('#oName'):$('#oEmail')).focus();return}
+  $('#oErr').textContent='';
+  const ref='BASK-'+String(Math.floor(1000+Math.random()*9000));
+  const m=$('#orderMsg');m.textContent='';
+  m.append(`Reservation `,Object.assign(document.createElement('span'),{className:'ref',textContent:ref}),` for ${qty.value} band${qty.value>1?'s':''}${prem.checked?' with Premium':''}, delivery to ${$('#oCity').value}. We would confirm with ${em} before the batch ships.`);
+  $('#orderFields').hidden=true;$('#orderDone').classList.add('show');$('#orderDone').focus()});
+$('#orderAgain').addEventListener('click',()=>{of.reset();total();$('#orderFields').hidden=false;$('#orderDone').classList.remove('show');$('#oName').focus()});
+
+/* Suppliers */
+const intl=[['powerfilm','PowerFilm Solar','Flexible solar strip',389,88],['micropelt','Micropelt','Thermoelectric generator',328,71],['bosch','Bosch Sensortec','Motion sensors',360,86],['adi','Analog Devices','Heart-rate electronics',341,94],['nngw','NNGW','Control electronics and storage',278,68]];
+const local=[['svei','SVEI','Wearable manufacturing',194,68],['abdealaal','Abdealaal Industries','Local manufacturing partner',374,112],['marcoplast','Marco Plast','Local manufacturing partner',408,95],['pcb','Egyptian PCB manufacturers','Board fabrication and assembly',461,102]];
+const lg=a=>a.map(([f,n,r,w,h])=>`<div><i class="logo" role="img" aria-label="${n} logo" style="--m:url('img/${f}.png');aspect-ratio:${w}/${h};width:min(100%,${Math.round(38*w/h)}px)"></i><span>${r}</span></div>`).join('');
+$('#intl').innerHTML=lg(intl);$('#local').innerHTML=lg(local);
+
+/* About: roadmap */
+$('#steps').innerHTML=[['Months 1–3','R&D and design','Finalise design and energy system'],['Months 4–6','Development','Build and test hardware and software'],['Months 7–9','Testing','Validate performance and battery life'],['Months 10–12','Pilot','50 users in Egypt'],['Months 13–18','Scale up','300+ pre-orders'],['Months 19–24','Launch','Egypt and the Gulf']].map(([a,b,c])=>`<div><small>${a}</small><b>${b}</b><span>${c}</span></div>`).join('');
+
+/* FAQ */
+$('#faq').innerHTML=[['Will I really never charge it?','That is the design target: daylight and body heat should cover daily use, so there is no cable and no charger in the box. We will publish the test results before the first batch ships.'],['What happens on dark days or indoors?','The thermoelectric pad keeps harvesting from your skin, and the coin cell is sized for at least 7 days with no sun or heat at all (target).'],['Why no screen?','A screen would use most of the energy budget. BASK lights one small LED, and the First Light app shows everything else.'],['How long does the coin cell last?','It is a standard 0.8 g cell you can swap in a minute. The app tracks its health and tells you when it is worth replacing.'],['Is the app free?','Yes. The core app is free for life. Premium adds stages, trends, coaching and challenges for EGP 99 a month.'],['Is BASK a medical device?','No. BASK is a wellness product for sleep and activity habits. It does not diagnose or treat any condition.']].map(([q,a])=>`<div><h3>${q}</h3><p>${a}</p></div>`).join('');
+
+/* Team */
+const team=[['Mohamed Ahmed','Co-founder and CEO','mohamed.ahmed','Partnerships and investors'],['Selim Tamer','Co-founder and CTO','selim.tamer','Hardware and testing'],['Eyad Mohamed','Lead energy engineer','eyad.mohamed','Energy system'],['Jumana Adam','Head of product and app','jumana.adam','The First Light app'],['Rahaf Youssif','Operations and supply chain','rahaf.youssif','Pre-orders and suppliers']];
+const dom='baskband.com';
+$('#team').innerHTML=team.map(([n,r,e])=>`<li><span class="av" aria-hidden="true">${n.split(' ').map(w=>w[0]).join('')}</span><b>${n}<small>${r}</small></b><a href="mailto:${e}@${dom}">${e}@${dom}</a></li>`).join('');
+const mf=$('#msgForm');
+mf.addEventListener('submit',e=>{e.preventDefault();
+  const n=$('#mName').value.trim(),em=$('#mEmail').value.trim(),t=$('#mText').value.trim();
+  if(!n||!emailOk(em)||!t){$('#mErr').textContent=!n?'Please add your name.':!emailOk(em)?'Please add a valid email address.':'Please write a message.';return}
+  $('#mErr').textContent='';const p=team[$('#mTopic').value];
+  $('#msgTo').textContent=`Your message would go to ${p[0]} (${p[1]}) at ${p[2]}@${dom}.`;
+  $('#msgFields').hidden=true;$('#msgDone').classList.add('show');$('#msgDone').focus()});
+}
+</script>
+</body>
+</html>

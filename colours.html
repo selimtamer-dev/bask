@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BASK colour system</title>
+<meta name="description" content="The BASK colour system: ramps, light and dark tokens, and contrast ratios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#F7F4F0,#151A20);--band:light-dark(#EBE7E2,#262C34);--raised:light-dark(#FFFFFF,#262C34);--ink:light-dark(#151A20,#EBE7E2);--muted:light-dark(#535C66,#B6B0A9);--line:light-dark(#D9D3CC,#3A424B);--accent-ink:light-dark(#A4420C,#FEB597);--ok:light-dark(#1F6B3A,#8FD6A6);--bad:light-dark(#A1201B,#FF9C94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2{font-weight:720;font-stretch:112%;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
+h3{font-size:18px;margin:28px 0 8px}
+p{margin:0;max-width:72ch}p+p{margin-top:12px}
+.muted{color:var(--muted)}
+a{color:var(--accent-ink)}
+nav.scroll{display:flex;gap:6px 18px;overflow-x:auto;margin-top:24px;padding-bottom:4px}
+nav.scroll a{flex:none;font-weight:600;color:var(--ink);padding:8px 0;text-decoration:none;border-bottom:2px solid var(--line)}
+.anchor{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:32px}
+.chip{aspect-ratio:1.4;border-radius:24px;background:#E0611F;color:#151A20;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:700;font-stretch:110%;font-size:22px}
+.chip small{font-size:14px;font-weight:500;font-stretch:100%}
+@media(max-width:720px){.anchor{grid-template-columns:1fr}}
+.ramp{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border-radius:16px;overflow:hidden;margin-top:12px}
+.sw{padding:12px 10px 10px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+.sw b{font-size:15px}
+.sw .r{display:block}
+@media(max-width:860px){.ramp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.demo{display:inline-block;padding:3px 10px;border-radius:8px;font-weight:600;white-space:nowrap}
+.ok{color:var(--ok);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.role{list-style:none;padding:0;margin:8px 0 0}
+.role li{padding:12px 0;border-bottom:1px solid var(--line)}
+.role code{font-weight:700;font-size:15px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+  <p><a href="index.html">← Back to the BASK website</a></p>
+  <h1 style="margin-top:16px">BASK colour system</h1>
+  <p class="muted" style="margin-top:14px">One fixed colour, two neutrals and one accent. Every ratio on this page is calculated live from the hex values with the WCAG 2.x formula. AA needs 4.5:1 for body text and 3:1 for large text (24px, or 18.7px bold) and for UI parts such as borders and focus rings.</p>
+  <nav class="scroll" aria-label="Sections"><a href="#anchor">Anchor</a><a href="#ramps">Ramps</a><a href="#light">Light tokens</a><a href="#dark">Dark tokens</a><a href="#roles">Role changes</a><a href="#rejected">Rejected</a></nav>
+  <div class="anchor" id="anchor">
+    <div class="chip">Ember #E0611F<small>oklch(0.643 0.175 43.6) · ember-500</small></div>
+    <div>
+      <h2>Why ember</h2>
+      <p>BASK is named after basking in the sun, and both of its power sources are warm: the solar strip in sunlight and the thermoelectric pad on skin. The deck's renders already show the TEG glowing copper and the inner strap lit orange. Ember keeps that brand equity but drops the neon. At chroma 0.175 it reads as sun-baked clay rather than safety-vest orange.</p>
+      <p>The two neutrals come from the product itself. <b>Sand</b> is a warm off-white, nudged toward yellow (hue 75) so it doesn't turn pink beside ember. <b>Basalt</b> is a cool blue-grey (hue 255), taken from the blue glass of the solar strip in the hero photo. Light mode puts cool basalt ink on warm sand. Dark mode reverses the temperatures: warm sand ink on cool basalt. That is a deliberate swap, not a luminance inversion.</p>
+      <p>Banned and absent: violet to indigo anywhere, and gradients as background fills. Every surface is flat.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="ramps" style="background:var(--band)">
+<div class="wrap">
+  <h2>Ramps</h2>
+  <p class="muted">Nine steps each, built in OKLCH at a fixed hue. Lightness is spaced evenly, and chroma peaks in the middle and tapers at both ends, so no tint looks chalky and no shade goes muddy. Each swatch shows its contrast against white (W) and against basalt-900 (B), the darkest ground.</p>
+  <div id="rampOut"></div>
+</div>
+</section>
+
+<section class="band" id="light">
+<div class="wrap">
+  <h2>Light mode tokens</h2>
+  <p class="muted">Raised surfaces are white paper on a sand table, and alternate bands sink to sand-200.</p>
+  <div class="scroll"><table class="stack" id="tLight"></table></div>
+</div>
+</section>
+
+<section class="band" id="dark" style="background:#151A20;color:#EBE7E2;--muted:#B6B0A9;--line:#3A424B;--ok:#8FD6A6;--bad:#FF9C94;--accent-ink:#FEB597">
+<div class="wrap">
+  <h2>Dark mode tokens</h2>
+  <p class="muted">The ground is basalt-900 (#151A20, L 0.22), not black. Text is sand-200 (#EBE7E2), not white: 14.2:1 is plenty, and avoiding 21:1 stops the halation that makes thin type smear on OLED. Elevation goes up in lightness (900, then 800, then 700), as with a lit object. The accent moves from ember-700 to ember-400, which is lighter and 20% lower in chroma than the anchor, so it doesn't vibrate on dark grey.</p>
+  <div class="scroll"><table class="stack" id="tDark"></table></div>
+  <p class="muted" style="margin-top:14px">This table is pinned to the dark palette so you can compare both sets in either theme.</p>
+</div>
+</section>
+
+<section class="band" id="roles" style="background:var(--band)">
+<div class="wrap">
+  <h2>Tokens whose role changes between modes</h2>
+  <p class="muted">Apart from swapping a value, each of these behaves differently. The only tokens that keep both value and role are <code>--field</code> (basalt-500 input borders) and the photo frame.</p>
+  <ul class="role" id="roleOut"></ul>
+</div>
+</section>
+
+<section class="band" id="rejected">
+<div class="wrap">
+  <h2>Rejected combinations</h2>
+  <p class="muted">Some of these pass AA on paper. They were cut for a reason the ratio alone doesn't show.</p>
+  <div class="scroll"><table class="stack" id="tRej"></table></div>
+  <p class="muted" style="margin-top:18px">Dark-theme rules follow Google's Material dark theme guidance: dark grey over black, lighter surfaces at higher elevation, desaturated colours on dark. Source: <a href="https://m2.material.io/design/color/dark-theme.html">material.io, Dark theme</a>. The contrast formula is from <a href="https://www.w3.org/TR/WCAG21/#contrast-minimum">WCAG 2.1, 1.4.3 and 1.4.11</a>.</p>
+</div>
+</section>
+
+<script>
+{
+const steps=[100,200,300,400,500,600,700,800,900];
+const ramps={
+ ember:['#FFF0EA','#FFDACB','#FEB597','#F68E61','#E0611F','#C85210','#A4420C','#78300B','#4E210C'],
+ sand:['#F7F4F0','#EBE7E2','#D9D3CC','#B6B0A9','#918B84','#706B65','#56524D','#3A3733','#24211E'],
+ basalt:['#EFF2F6','#DDE2E7','#C2C8D0','#9AA2AD','#737B86','#535C66','#3A424B','#262C34','#151A20']};
+const roles={ember:'Accent. Only the anchor (500) is fixed; 700 is the light-mode action colour, and 400 and 300 are the dark-mode ones.',sand:'Neutral 1, warm. Light-mode grounds, and dark-mode text.',basalt:'Neutral 2, cool. Light-mode text, and dark-mode grounds and surfaces.'};
+const W='#FFFFFF',B=ramps.basalt[8];
+const R=(n,s)=>ramps[n][steps.indexOf(s)];
+const lin=c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4;
+const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(1+i,3+i),16)/255);
+const lum=h=>{const [r,g,b]=rgb(h).map(lin);return 0.2126*r+0.7152*g+0.0722*b};
+const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+const ok=h=>{const [r,g,b]=rgb(h).map(lin);const l=Math.cbrt(0.4122214708*r+0.5363325363*g+0.0514459929*b),m=Math.cbrt(0.2119034982*r+0.6806995451*g+0.1073969566*b),s=Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b);
+  const L=0.2104542553*l+0.7936177850*m-0.0040720468*s,A=1.9779984951*l-2.4285922050*m+0.4505937099*s,Bb=0.0259040371*l+0.7827717662*m-0.8086757660*s;return [L,Math.hypot(A,Bb)]};
+const f=x=>(Math.floor(x*100)/100).toFixed(2)+':1';
+const verdict=(x,kind)=>{const need=kind==='ui'||kind==='large'?3:4.5;return x>=need?`<span class="ok">Pass</span>`:`<span class="bad">Fail</span>`};
+document.getElementById('rampOut').innerHTML=Object.keys(ramps).map(n=>`<h3>${n[0].toUpperCase()+n.slice(1)} <span class="muted" style="font-weight:500;font-size:15px">${roles[n]}</span></h3><div class="ramp">${ramps[n].map((h,i)=>{const t=lum(h)>0.18?B:W;const [L,C]=ok(h),q=x=>(Math.floor(x*100)/100).toFixed(2);return `<div class="sw" style="background:${h};color:${t}"><span><b>${n}-${steps[i]}</b><span class="r">${h}</span></span><span><span class="r">L ${L.toFixed(2)} · C ${C.toFixed(3)}</span><span class="r">W ${q(cr(h,W))} · B ${q(cr(h,B))}</span></span></div>`}).join('')}</div>`).join('');
+
+const name=h=>{for(const n in ramps){const i=ramps[n].indexOf(h);if(i>=0)return `${n}-${steps[i]}`}return h===W?'white':h};
+const L={bg:R('sand',100),band:R('sand',200),raised:W,'raised-2':W,ink:R('basalt',900),muted:R('basalt',600),line:R('sand',300),field:R('basalt',500),accent:R('ember',700),'accent-hover':R('ember',800),'on-accent':W,'accent-ink':R('ember',700),tint:R('ember',100),'on-tint':R('ember',800),focus:R('ember',500)};
+const D={bg:R('basalt',900),band:R('basalt',800),raised:R('basalt',800),'raised-2':R('basalt',700),ink:R('sand',200),muted:R('sand',400),line:R('basalt',700),field:R('basalt',500),accent:R('ember',400),'accent-hover':R('ember',300),'on-accent':R('basalt',900),'accent-ink':R('ember',300),tint:R('ember',900),'on-tint':R('ember',200),focus:R('ember',400)};
+const pairs=[['ink','bg','text','Body and headings'],['ink','band','text','Text on alternate bands'],['ink','raised','text','Text on cards and forms'],['ink','raised-2','text','Text on top-level surfaces'],['muted','bg','text','Secondary text'],['muted','band','text','Secondary text on bands'],['muted','raised','text','Captions on cards'],['muted','raised-2','text','Captions on top surfaces'],['accent-ink','bg','text','Links and highlights'],['accent-ink','band','text','Links on bands'],['accent-ink','raised','text','Links on cards'],['on-accent','accent','text','Button label'],['on-accent','accent-hover','text','Button label, hover'],['on-tint','tint','text','Premium badge, tips'],['field','bg','ui','Input border on ground'],['field','raised','ui','Input border in a card'],['focus','bg','ui','Focus ring'],['focus','raised','ui','Focus ring on a card']];
+const table=t=>`<thead><tr><th>Use</th><th>Foreground</th><th>Background</th><th>Sample</th><th>Ratio</th><th>AA</th></tr></thead><tbody>${pairs.map(([a,b,k,u])=>{const x=cr(t[a],t[b]);return `<tr><td>${u}</td><td><span class="dot" style="background:${t[a]}"></span><code>--${a}</code> ${name(t[a])} ${t[a]}</td><td><span class="dot" style="background:${t[b]}"></span><code>--${b}</code> ${name(t[b])} ${t[b]}</td><td><span class="demo" style="color:${t[a]};background:${t[b]};${k==='ui'?`box-shadow:inset 0 0 0 2px ${t[a]};color:transparent`:''}">${k==='ui'?'Field':'Aa text'}</span></td><td class="n">${f(x)}</td><td>${verdict(x,k)}${k==='ui'?' <span class="muted">(3:1 UI)</span>':''}</td></tr>`}).join('')}</tbody>`;
+document.getElementById('tLight').innerHTML=table(L);
+document.getElementById('tDark').innerHTML=table(D);
+
+const rc=[['--bg','sand-100, warm paper','basalt-900, cool dark grey (L 0.22, never #000)','The temperature flips, and the neutral ramp in charge swaps from sand to basalt.'],
+['--band','sand-200, darker than the ground','basalt-800, lighter than the ground','Alternate sections sink in light mode and lift in dark mode.'],
+['--raised / --raised-2','white and white: elevation comes from a 1px line','basalt-800 then basalt-700','In dark mode, elevation is carried by lightness. Higher surfaces get lighter.'],
+['--ink','basalt-900, cool near-black','sand-200, warm off-white (14.2:1, not 21:1)','Moves from the cool neutral to the warm one. Never pure white.'],
+['--muted','basalt-600','sand-400','Same swap. Holds 4.7:1 or better even on the highest dark surface.'],
+['--accent','ember-700, a deep fill that carries white text','ember-400, a lighter fill at 20% less chroma','Darker than the anchor in light mode and lighter in dark mode. The anchor itself never fills a button: white on it is only 3.56:1.'],
+['--on-accent','white','basalt-900','Button labels flip from light text to dark text.'],
+['--accent-ink','ember-700','ember-300','Links move to the pale end of the ramp.'],
+['--tint / --on-tint','ember-100 wash with ember-800 text','ember-900 well with ember-200 text','A pale highlight becomes a deep one. Both hold 8:1 or better.'],
+['--line','sand-300 (warm)','basalt-700 (cool)','Hairlines follow the ground ramp, so they never read as stains.'],
+['--focus','ember-500 (3.25:1 on the ground: UI minimum)','ember-400 (7.5:1)','The anchor appears only as the light-mode focus ring and the logo dot.'],
+['--night (product band)','basalt-900','basalt-800','The "Inside" band and footer are always a night field. In dark mode they lift one step so they still read as a separate band.']];
+document.getElementById('roleOut').innerHTML=rc.map(([t,l,d,w])=>`<li><code>${t}</code><div class="cols" style="margin-top:6px;gap:6px 24px"><span><span class="muted">Light:</span> ${l}</span><span><span class="muted">Dark:</span> ${d}</span></div><p class="muted" style="margin-top:4px">${w}</p></li>`).join('');
+
+const rej=[[W,R('ember',500),'White on the anchor (ember-500)','Fails AA for body text. The obvious "brand button" doesn\'t work.'],
+[W,R('ember',600),'White on ember-600','4.497:1, just under the line. WCAG doesn\'t allow rounding up, and the margin would be zero anyway. Buttons go to ember-700.'],
+[R('ember',500),R('sand',100),'Ember-500 as link colour on sand','Fails. Orange text on warm paper is a common way brand sites fail contrast.'],
+[R('ember',600),R('sand',100),'Ember-600 text on sand','Fails body text. Allowed only for 24px+ display type, and we don\'t use it there.'],
+[R('basalt',500),R('sand',100),'Basalt-500 as muted text','Fails. That makes it the input-border colour (UI needs only 3:1), not a text colour.'],
+[R('basalt',400),R('sand',200),'Basalt-400 placeholder text on bands','Fails badly. Placeholder-grey is the most common contrast bug on the web.'],
+[R('sand',500),R('basalt',800),'Sand-500 captions in dark cards','Fails. Dark-mode muted text moves up to sand-400.'],
+[R('sand',600),R('basalt',900),'Sand-600 as dark-mode muted','Fails. This is what a naive inversion of light-mode muted produces.'],
+[R('ember',700),R('basalt',900),'Light-mode accent reused in dark','Fails at 2.80:1. That is the "inverted palette looks cheap" problem in one number.'],
+[R('ember',500),R('basalt',900),'Undesaturated anchor as dark-mode text','Passes (4.91:1) but rejected. A fully saturated orange on dark grey vibrates and glows at the edges. Ember-300 is used instead.'],
+[R('basalt',900),R('ember',500),'Dark text on the anchor in dark mode','Passes (4.91:1) but rejected for the same saturation glare. Ember-400 replaces the anchor as the dark-mode fill.'],
+[W,R('ember',400),'White on ember-400','Fails. That is why --on-accent flips to basalt-900 in dark mode.'],
+[R('ember',300),R('sand',100),'Dark-mode accent left in light mode','Fails at 1.56:1. This is why the accent must be a role token, not one hex.'],
+[W,'#000000','Pure white on pure black','Passes at 21:1 but rejected. Maximum contrast causes halation and smearing on OLED, and black hides elevation.'],
+[W,B,'Pure white text on basalt-900','Passes at 17.5:1 but rejected for the same glare. Sand-200 at 14.2:1 is the chosen ink.']];
+document.getElementById('tRej').innerHTML=`<thead><tr><th>Combination</th><th>Sample</th><th>Ratio</th><th>AA body</th><th>Why rejected</th></tr></thead><tbody>${rej.map(([a,b,n,w])=>{const x=cr(a,b);return `<tr><td>${n}<br><span class="muted">${name(a)} on ${name(b)}</span></td><td><span class="demo" style="color:${a};background:${b}">Aa text</span></td><td class="n">${f(x)}</td><td>${verdict(x,'text')}</td><td>${w}</td></tr>`}).join('')}</tbody>`;
+}
+</script>
+</body>
+</html>
